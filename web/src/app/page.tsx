@@ -228,7 +228,7 @@ export default function Home() {
             </div>
 
             <div className="mt-5 flex flex-wrap gap-2">
-              {["所要 約5分", "登録なしで開始", "18歳以上向け"].map((chip) => (
+              {["所要 約5分", "Googleでログイン", "18歳以上向け"].map((chip) => (
                 <span
                   key={chip}
                   className="rounded-chip border border-line-soft px-2.5 py-[5px] text-[11px] font-bold text-txt-subtle"
