@@ -7,7 +7,11 @@ import { multicastMessage } from "@/lib/line/client";
 import { getBroadcastRecipients } from "@/lib/line/db";
 
 /**
- * LINE定期配信（週次）。Vercel Cron から呼ばれる。
+ * LINE定期配信（週次）。
+ *
+ * 【2026-12-16 停止中】オーナー判断で LINE の一斉配信は使わない（無料プランの範囲で運用）。
+ * vercel.json の crons から外したので、毎週の自動実行は無い。コードは温存（再開時は
+ * crons に `{"path": "/api/cron/line-broadcast", "schedule": "0 3 * * 5"}` を戻す）。
  *
  * - 認可: `Authorization: Bearer ${CRON_SECRET}`（未設定ならフェイルクローズで無効）
  * - 起点: `LINE_BROADCAST_START_AT`（配信有効化日。未設定ならフェイルクローズ）
