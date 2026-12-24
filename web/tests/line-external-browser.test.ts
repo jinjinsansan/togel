@@ -6,6 +6,7 @@ import { join, relative, sep } from "node:path";
 import {
   externalBrowserUrl,
   isLineInAppBrowser,
+  loginHandoffUrl,
   withExternalBrowserParam,
 } from "../src/lib/line/external-browser";
 
@@ -115,4 +116,40 @@ test("外部ブラウザへ渡すのはログイン画面だけ", () => {
     "src/app/login/page.tsx",
     "src/components/auth/open-in-external-browser.tsx",
   ]);
+});
+
+/* ===== ログインボタン（ヘッダーのメニュー等）からの引き渡し ===== */
+
+test("LINE内でログインボタンを押すと、行き先付きの外部ブラウザ用ログインURLを返す", () => {
+  const target = loginHandoffUrl(
+    "https://www.to-gel.com/types/abc?x=1",
+    "https://www.to-gel.com/login?next=%2Fdiagnosis%2Fselect",
+    LINE_AGENTS[1],
+  );
+  assert.ok(target);
+  const url = new URL(target);
+  assert.equal(url.pathname, "/login");
+  assert.equal(url.searchParams.get("next"), "/diagnosis/select");
+  assert.equal(url.searchParams.get("openExternalBrowser"), "1");
+});
+
+test("LINE以外ではログインボタンはそのままOAuthへ進む", () => {
+  for (const ua of OTHER_AGENTS) {
+    assert.equal(
+      loginHandoffUrl("https://www.to-gel.com/", "https://www.to-gel.com/login", ua),
+      null,
+      ua,
+    );
+  }
+});
+
+test("外に出せなかった画面（パラメータ付き）では渡し直さない", () => {
+  assert.equal(
+    loginHandoffUrl(
+      "https://www.to-gel.com/login?next=%2Fmypage&openExternalBrowser=1",
+      "https://www.to-gel.com/login?next=%2Fmypage",
+      LINE_AGENTS[0],
+    ),
+    null,
+  );
 });

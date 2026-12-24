@@ -48,3 +48,22 @@ export const externalBrowserUrl = (href: string, userAgent: string | undefined |
 
   return withExternalBrowserParam(url).toString();
 };
+
+/**
+ * ログインボタンを押したとき、LINE内ならOAuthを始めずに外部ブラウザの
+ * ログイン画面へ渡すURLを返す。渡す必要が無ければ null（そのままOAuthへ）。
+ *
+ * ログイン画面以外（ヘッダーのメニューなど）にもボタンがあり、LINE内で
+ * そこから押すとGoogleに拒否されて止まっていた。
+ *
+ * 今いるURLに既にパラメータが付いているときは渡さない。LINEが外に出して
+ * くれなかったということなので、同じ画面へ飛ばし直しても進まない。
+ */
+export const loginHandoffUrl = (
+  currentHref: string,
+  loginHref: string,
+  userAgent: string | undefined | null,
+): string | null => {
+  if (new URL(currentHref).searchParams.has(EXTERNAL_BROWSER_PARAM)) return null;
+  return externalBrowserUrl(loginHref, userAgent);
+};

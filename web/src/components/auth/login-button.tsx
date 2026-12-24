@@ -5,8 +5,10 @@ import {
   NEXT_COOKIE,
   NEXT_COOKIE_MAX_AGE,
   NEXT_PARAM,
+  loginUrlFor,
   safeNextPath,
 } from "@/lib/auth/next-path";
+import { loginHandoffUrl } from "@/lib/line/external-browser";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -16,11 +18,25 @@ export const LoginButton = () => {
   const supabase = createSupabaseBrowserClient();
 
   const handleLogin = async () => {
-    setIsLoading(true);
-    
-    // 行き先をクッキーに預けてから出発する。useSearchParams を使わないのは、
-    // この画面を静的なままにしておくため（押した時点ではクライアントにいる）
+    // useSearchParams を使わないのは、この画面を静的なままにしておくため
+    // （押した時点ではクライアントにいる）
     const next = safeNextPath(new URLSearchParams(window.location.search).get(NEXT_PARAM));
+
+    // LINE内ではGoogleがOAuthを拒否する。外部ブラウザのログイン画面へ渡す
+    // （クッキーは外部ブラウザに届かないので、行き先はクエリで運ぶ）
+    const handoff = loginHandoffUrl(
+      window.location.href,
+      loginUrlFor(next, window.location.origin).toString(),
+      navigator.userAgent,
+    );
+    if (handoff) {
+      window.location.assign(handoff);
+      return;
+    }
+
+    setIsLoading(true);
+
+    // 行き先をクッキーに預けてから出発する
     document.cookie = [
       `${NEXT_COOKIE}=${encodeURIComponent(next)}`,
       "path=/",
